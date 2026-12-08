@@ -1,0 +1,28 @@
+From 368612b84954cf87559f3f0105be2039c7d86257 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Zolt=C3=A1n=20B=C3=B6sz=C3=B6rm=C3=A9nyi?=
+ <zboszor@gmail.com>
+Date: Mon, 15 Jan 2024 12:07:58 +0100
+Subject: [PATCH] php80: Add recipe version for PHP 8.0.30
+
+Upstream-Status: Inappropriate [Red Hat specific]
+---
+ build/gen_stub.php | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/build/gen_stub.php b/build/gen_stub.php
+index 52ddb4d3..5b1f01d7 100755
+--- a/build/gen_stub.php
++++ b/build/gen_stub.php
+@@ -6280,6 +6280,12 @@ function initPhpParser() {
+     }
+ 
+     $isInitialized = true;
++
++    if (file_exists('/usr/share/php/PhpParser5/autoload.php')) {
++        require_once '/usr/share/php/PhpParser5/autoload.php';
++        return;
++    }
++
+     $version = "5.6.1";
+     $phpParserDir = __DIR__ . "/PHP-Parser-$version";
+     if (!is_dir($phpParserDir)) {
