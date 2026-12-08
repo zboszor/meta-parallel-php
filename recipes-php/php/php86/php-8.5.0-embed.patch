@@ -1,0 +1,44 @@
+From b203d13f1908dc9204cf974600fee47afc8b32ce Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Zolt=C3=A1n=20B=C3=B6sz=C3=B6rm=C3=A9nyi?=
+ <zboszor@gmail.com>
+Date: Mon, 15 Jan 2024 12:06:09 +0100
+Subject: [PATCH] php74: Add recipe for PHP 7.4.33
+
+Upstream-Status: Inappropriate [cross compile specific]
+---
+ sapi/embed/config.m4  | 4 ++--
+ scripts/php-config.in | 2 +-
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/sapi/embed/config.m4 b/sapi/embed/config.m4
+index 2bb5ed4d..bcf83539 100644
+--- a/sapi/embed/config.m4
++++ b/sapi/embed/config.m4
+@@ -10,12 +10,12 @@ AC_MSG_CHECKING([for embedded SAPI library support])
+ if test "$PHP_EMBED" != "no"; then
+   AS_CASE([$PHP_EMBED],
+     [yes|shared], [
+-      LIBPHP_CFLAGS="-shared"
++      LIBPHP_CFLAGS="-shared -release \$(PHP_MAJOR_VERSION).\$(PHP_MINOR_VERSION)"
+       AS_CASE(["$host_alias"], [*darwin*], [
+         SAPI_SHARED="libs/libphp.dylib"
+         PHP_EMBED_TYPE=shared-dylib
+       ], [PHP_EMBED_TYPE=shared])
+-      INSTALL_IT="\$(mkinstalldirs) \$(INSTALL_ROOT)\$(orig_libdir); \$(INSTALL) -m 0755 $SAPI_SHARED \$(INSTALL_ROOT)\$(orig_libdir)"
++      INSTALL_IT="\$(mkinstalldirs) \$(INSTALL_ROOT)\$(orig_libdir); \$(LIBTOOL) --mode=install \$(INSTALL) -m 0755 \$(OVERALL_TARGET) \$(INSTALL_ROOT)\$(orig_libdir)"
+     ],
+     [static], [
+       LIBPHP_CFLAGS="-static"
+diff --git a/scripts/php-config.in b/scripts/php-config.in
+index 33d4b5eb..a3e356bf 100644
+--- a/scripts/php-config.in
++++ b/scripts/php-config.in
+@@ -19,7 +19,7 @@ exe_extension="@EXEEXT@"
+ php_cli_binary=NONE
+ php_cgi_binary=NONE
+ configure_options="@CONFIGURE_OPTIONS@"
+-php_sapis="@PHP_INSTALLED_SAPIS@"
++php_sapis="apache2handler litespeed phpdbg @PHP_INSTALLED_SAPIS@"
+ ini_dir="@EXPANDED_PHP_CONFIG_FILE_SCAN_DIR@"
+ ini_path="@EXPANDED_PHP_CONFIG_FILE_PATH@"
+ php_embed_type="@PHP_EMBED_TYPE@"
