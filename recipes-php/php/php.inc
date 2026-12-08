@@ -89,6 +89,7 @@ DEPSETTING2 = "${@ 'shared,%s%s' % (d.getVar('STAGING_DIR_TARGET') if is_target_
 DEPSETTING3 = "${@ '=shared' if is_target_pkg(d) else ''}"
 
 # Common EXTRA_OECONF
+PIC_OPTION ?= "--with-pic"
 COMMON_EXTRA_OECONF = " \
 	--disable-rpath \
 	--sysconfdir=${sysconfdir}/php${PHPVER} \
@@ -124,7 +125,7 @@ COMMON_EXTRA_OECONF = " \
 	--enable-phar${DEPSETTING3} \
 	--enable-sockets${DEPSETTING3} \
 	--enable-pcntl \
-	--with-pic \
+	${PIC_OPTION} \
 "
 
 EXTRA_OECONF:class-target = " \
