@@ -16,6 +16,7 @@ SRCREV = "9d41187a23fbd239262e4682fe1718e117a6bda1"
 
 SRC_URI = " \
 	git://github.com/OOPS-ORG-PHP/mod_ncurses.git;protocol=https;nobranch=1 \
+	file://0001-PHP-8.6-compatibility-fix.patch \
 	file://40-ncurses.ini \
 "
 
