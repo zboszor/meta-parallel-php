@@ -1,9 +1,10 @@
 Upstream-Status: Inappropriate [cross compiler specific]
 
-diff -durpN ssh2-1.5.0.old/config.m4 ssh2-1.5.0/config.m4
---- ssh2-1.5.0.old/config.m4	2026-05-12 14:30:45.181235201 +0200
-+++ ssh2-1.5.0/config.m4	2026-05-12 14:30:31.306472187 +0200
-@@ -4,54 +4,33 @@ PHP_ARG_WITH(ssh2, for ssh2 support,
+diff --git a/config.m4 b/config.m4
+index b979e10..6c4f473 100644
+--- a/config.m4
++++ b/config.m4
+@@ -4,87 +4,42 @@ PHP_ARG_WITH(ssh2, for ssh2 support,
  [  --with-ssh2=[DIR]       Include ssh2 support])
  
  if test "$PHP_SSH2" != "no"; then
@@ -35,15 +36,30 @@ diff -durpN ssh2-1.5.0.old/config.m4 ssh2-1.5.0/config.m4
  
 -  PHP_ADD_INCLUDE($SSH2_DIR/include)
 -
+-  saved_CPPFLAGS=$CPPFLAGS
+-  CPPFLAGS="-I$SSH2_DIR/include $CPPFLAGS"
+-  AC_MSG_CHECKING([for libssh2 version >= 1.9.0])
+-  AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
+-    #include <libssh2.h>
+-    #if LIBSSH2_VERSION_NUM < 0x010900
+-    #error libssh2 1.9.0 or newer is required
+-    #endif
+-  ]], [[]])], [
+-    AC_MSG_RESULT([yes])
+-  ], [
+-    AC_MSG_ERROR([libssh2 version >= 1.9.0 not found])
+-  ])
+-  CPPFLAGS=$saved_CPPFLAGS
+-
 -  PHP_CHECK_LIBRARY(ssh2,libssh2_session_hostkey,
 -  [
 -    PHP_ADD_LIBRARY_WITH_PATH(ssh2, $SSH2_DIR/lib, SSH2_SHARED_LIBADD)
-+  AC_MSG_CHECKING(for libssh2)
-+  if $PKG_CONFIG --atleast-version 1.2.9 --exists libssh2; then
++  AC_MSG_CHECKING([for libssh2 >= 1.9.0])
++  if $PKG_CONFIG --atleast-version 1.9.0 --exists libssh2; then
 +    AC_MSG_RESULT(found)
      AC_DEFINE(HAVE_SSH2LIB,1,[Have libssh2])
 -  ],[
--    AC_MSG_ERROR([libssh2 version >= 1.2 not found])
+-    AC_MSG_ERROR([libssh2 library not found or too old; version 1.9.0 or newer is required])
 -  ],[
 -    -L$SSH2_DIR/lib -lm 
 -  ])
@@ -52,7 +68,7 @@ diff -durpN ssh2-1.5.0.old/config.m4 ssh2-1.5.0/config.m4
 -  [
      AC_DEFINE(PHP_SSH2_AGENT_AUTH, 1, [Have libssh2 with ssh-agent support])
 -  ],[
--    AC_MSG_WARN([libssh2 <= 1.2.3, ssh-agent subsystem support not enabled])
+-    AC_MSG_ERROR([libssh2_agent_init not found; ensure the linked libssh2 matches the 1.9.0 or newer headers])
 -  ],[
 -    -L$SSH2_DIR/lib -lm
 -  ])
@@ -61,9 +77,18 @@ diff -durpN ssh2-1.5.0.old/config.m4 ssh2-1.5.0/config.m4
 -  [
      AC_DEFINE(PHP_SSH2_SESSION_TIMEOUT, 1, [Have libssh2 with session timeout support])
 -  ],[
--    AC_MSG_WARN([libssh2 < 1.2.9, session timeout support not enabled])
+-    AC_MSG_ERROR([libssh2_session_set_timeout not found; ensure the linked libssh2 matches the 1.9.0 or newer headers])
 -  ],[
 -    -L$SSH2_DIR/lib -lm 
+-  ])
+-
+-  PHP_CHECK_LIBRARY(ssh2,libssh2_keepalive_config,
+-  [
+     AC_DEFINE(PHP_SSH2_KEEPALIVE, 1, [Have libssh2 with keepalive support])
+-  ],[
+-    AC_MSG_ERROR([libssh2_keepalive_config not found; ensure the linked libssh2 matches the 1.9.0 or newer headers])
+-  ],[
+-    -L$SSH2_DIR/lib -lm
 -  ])
 +  else
 +    AC_MSG_RESULT([not found])
@@ -71,29 +96,25 @@ diff -durpN ssh2-1.5.0.old/config.m4 ssh2-1.5.0/config.m4
 +  fi
 +  LIBSSH2_CFLAGS="`$PKG_CONFIG --cflags libssh2`"
 +  LIBSSH2_LIBS="`$PKG_CONFIG --libs libssh2`"
-+
+ 
+-  PHP_CHECK_LIBRARY(ssh2,libssh2_channel_signal_ex,
+-  [
 +  CFLAGS="$CFLAGS $LIBSSH2_CFLAGS"
 +  PHP_EVAL_INCLINE($CFLAGS)
 +  LDFLAGS="$LDFLAGS $LIBSSH2_LIBS"
 +  PHP_EVAL_LIBLINE($LDFLAGS, SSH2_SHARED_LIBADD)
- 
-   PHP_CHECK_LIBRARY(ssh2,libssh2_keepalive_config,
-   [
-@@ -59,7 +38,7 @@ if test "$PHP_SSH2" != "no"; then
-   ],[
-     AC_MSG_WARN([libssh2 keepalive support not available])
-   ],[
++
++  AC_MSG_CHECKING([for libssh2 >= 1.11.0])
++  if $PKG_CONFIG --atleast-version 1.11.0 --exists libssh2; then
++    AC_MSG_RESULT(found)
+     AC_DEFINE(PHP_SSH2_CHANNEL_SIGNAL, 1, [Have libssh2 with channel signal support])
+-  ],[
++  else
+     AC_MSG_WARN([libssh2_channel_signal_ex not found; ensure the linked libssh2 matches the 1.11.0 or newer headers. ssh2_send_signal() method will not be avaiable])
+-  ],[
 -    -L$SSH2_DIR/lib -lm
-+    -lm
-   ])
- 
-   PHP_CHECK_LIBRARY(ssh2,libssh2_channel_signal_ex,
-@@ -68,7 +47,7 @@ if test "$PHP_SSH2" != "no"; then
-   ],[
-     AC_MSG_WARN([libssh2 < 1.9.0, channel signal support not available])
-   ],[
--    -L$SSH2_DIR/lib -lm
-+    -lm
-   ])
+-  ])
++  fi
  
    PHP_SUBST(SSH2_SHARED_LIBADD)
+ 
