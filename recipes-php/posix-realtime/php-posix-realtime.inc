@@ -13,5 +13,6 @@ FILESEXTRAPATHS:prepend = "${FILE_DIRNAME}/php-posix-realtime:"
 
 SRC_URI = " \
 	git://github.com/adrianguenter/php-posix-realtime.git;protocol=https;nobranch=1 \
+	file://0001-Support-PHP-8.6.patch \
 	file://20-posixrealtime.ini \
 "
