@@ -3,7 +3,7 @@
 # the best way is to use the "systemctl edit" command.
 
 [Unit]
-Description=The PHP 8.5 FastCGI Process Manager
+Description=The PHP 8.6 FastCGI Process Manager
 After=network.target
 Before=lighttpd.service
 
