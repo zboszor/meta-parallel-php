@@ -1,0 +1,20 @@
+Upstream-Status: Backport
+
+--- imap-1.0.3/php_imap.h.old	2024-10-15 12:02:11.000000000 +0200
++++ imap-1.0.3/php_imap.h	2026-12-09 13:50:12.011089644 +0100
+@@ -28,6 +28,15 @@
+ #ifndef PHP_IMAP_H
+ #define PHP_IMAP_H
+ 
++/* Removed in PHP 8.6 */
++#ifndef XtOffsetOf
++#define XtOffsetOf(s, m) offsetof(s, m)
++#endif
++#ifndef INI_STR
++#define INI_STR(name) zend_ini_string_ex((name), strlen(name), 0, NULL)
++#endif
++/* End of PHP 8.6+ compatibility macros */
++
+ #ifdef HAVE_IMAP
+ 
+ #if defined(HAVE_IMAP2000) || defined(HAVE_IMAP2001)
