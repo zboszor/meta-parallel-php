@@ -1,0 +1,54 @@
+Upstream-Status: Backport [probably]
+
+--- mcrypt-1.0.9/mcrypt_filter.c.old	2025-08-05 13:19:37.000000000 +0200
++++ mcrypt-1.0.9/mcrypt_filter.c	2026-12-09 15:46:42.104994436 +0100
+@@ -20,6 +20,13 @@
+ 
+ #include "php_mcrypt_filter.h"
+ #include "php_ini.h"
++
++/* Removed in PHP 8.6 */
++#ifndef INI_STR
++#define INI_STR(name) zend_ini_string_ex((name), strlen(name), 0, NULL)
++#endif
++/* End of PHP 8.6+ compatibility macros */
++
+ #include <mcrypt.h>
+ 
+ typedef struct _php_mcrypt_filter_data {
+@@ -140,6 +147,9 @@
+ 
+ static php_stream_filter_ops php_mcrypt_filter_ops = {
+     php_mcrypt_filter,
++#if PHP_VERSION_ID >= 80600
++    NULL,
++#endif
+     php_mcrypt_filter_dtor,
+     "mcrypt.*"
+ };
+@@ -147,7 +157,11 @@
+ /* {{{ php_mcrypt_filter_create
+  * Instantiate mcrypt filter
+  */
++#if PHP_VERSION_ID >= 80600
++static php_stream_filter *php_mcrypt_filter_create(const char *filtername, zval *filterparams, bool persistent)
++#else
+ static php_stream_filter *php_mcrypt_filter_create(const char *filtername, zval *filterparams, uint8_t persistent)
++#endif
+ {
+ 	int encrypt = 1, iv_len, key_len, keyl, result;
+ 	const char *cipher = filtername + sizeof("mcrypt.") - 1;
+@@ -265,7 +279,12 @@
+ 	data->block_used = 0;
+ 	data->persistent = persistent;
+ 
+-	return php_stream_filter_alloc(&php_mcrypt_filter_ops, data, persistent);
++	return php_stream_filter_alloc(&php_mcrypt_filter_ops, data, persistent
++#if PHP_VERSION_ID >= 80600
++				, PSFS_SEEKABLE_NEVER
++				, PSFS_SEEKABLE_NEVER
++#endif
++	);
+ }
+ /* }}} */
+ 
