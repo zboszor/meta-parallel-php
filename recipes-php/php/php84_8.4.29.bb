@@ -61,7 +61,7 @@ SRC_URI:append:class-target = " \
 	file://php-7.4.0-datetests.patch \
 "
 
-SRC_URI[sha256sum] = "0c8ec360e5dd8154f270b2fd50cd44ecc824e6ee39c85f911312b80d4daecd72"
+SRC_URI[sha256sum] = "f9b561a9990affaf48d0bec376a6b8c15c3324db0eac178b2a90a31bd285db47"
 
 LIBS:append:class-target = ""
 LIBS:append:class-native = " -lpthread"
