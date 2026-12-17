@@ -67,7 +67,7 @@ SRC_URI:append:class-target = " \
 	file://php-8.2.0-iodbc.patch \
 "
 
-SRC_URI[sha256sum] = "0237af84478b7a7649d3964153f1b8653d622550b846f56d63062de683fb86bb"
+SRC_URI[sha256sum] = "c66ae4a604629c44af9a702a60961053cbc989c3b1796c5d8f525a5a8f0ea415"
 
 LIBS:append:class-target = ""
 LIBS:append:class-native = " -lpthread"
